@@ -36,7 +36,7 @@ function isLang(value: string | null): value is Lang {
  * Language is an external system (localStorage + <html lang/dir>), so it is
  * read through useSyncExternalStore instead of an effect + setState pair.
  * The server snapshot is always English; the client snapshot resolves the
- * stored or browser language after hydration.
+ * language after hydration: an explicit stored choice, otherwise English.
  */
 let cached: Lang | null = null;
 const listeners = new Set<() => void>();
@@ -49,8 +49,7 @@ function readLang(): Lang {
   } catch {
     stored = null;
   }
-  const browser = navigator.language?.slice(0, 2).toLowerCase();
-  cached = isLang(stored) ? stored : browser === "fr" || browser === "ar" ? browser : "en";
+  cached = isLang(stored) ? stored : "en";
   return cached;
 }
 
