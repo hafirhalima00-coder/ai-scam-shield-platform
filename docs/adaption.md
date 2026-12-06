@@ -113,12 +113,16 @@ npm run adaption:evaluate
 | Training | AutoScientist id `74c7785e-a444-4f4b-b7e5-70357a2999db`, base model `google/gemma-3-4b-pt`, `instruction` method |
 | Pre-training augmentation | 400 domain + 300 general curated rows (the platform requires ≥ 1,000 effective rows to fine-tune) |
 
-Evaluation metrics are written to `data/adaption/evaluation.json` by `evaluate.ts`. Adaption only reports a platform *win rate* for training runs; precision/recall/F1 in this repository come exclusively from that holdout evaluation and are labelled as synthetic.
+Evaluation metrics are written to `data/adaption/evaluation.json` by `evaluate.ts` (use `--limit=<n>` and `EVAL_CONCURRENCY` to bound a run). Adaption only reports a platform *win rate* for training runs; any precision/recall/F1 must come from that holdout evaluation and is labelled synthetic.
+
+> Status: the full holdout run was not completed for this submission. Once training started, the provider dropped sustained classifier batches (surfaced as `network`), so no precision/recall/F1 is published. Re-run `npm run adaption:evaluate` when the account is idle.
+
+The AutoScientist run `74c7785e-a444-4f4b-b7e5-70357a2999db` (base model `google/gemma-3-4b-pt`, `instruction` method) was created after adding 400 domain + 300 general curated rows and was still `running` with 0/3 iterations when this document was written. The dashboard reads its live state from the API; no result is assumed.
 
 ## Security notes
 
 - The API key is read from `process.env` in server-only modules and is never returned, logged, serialized or embedded in client bundles.
 - Error messages contain only a code and an HTTP status — never headers, prompts or response bodies.
-- Dataset and training state (`data/adaption/state.json`) is git-ignored; only the dataset, holdout and evaluation output are committed.
+- Dataset and training state (`data/adaption/state.json`) and run logs are git-ignored; only the dataset and holdout are committed.
 - Training and adaptation are quote-first and require `--confirm`; nothing spends credits by accident.
 - Rate limits protect the classifier endpoint from abuse: 30 analyses / 10 min per client address.

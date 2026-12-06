@@ -155,9 +155,11 @@ The project ships a reproducible Adaption pipeline under `scripts/adaption/` and
 - **Dataset**: 1,200 balanced synthetic rows (930 scam / 270 legitimate; 400 per language across nine fraud families plus legitimate traffic) in prompt/completion CSV format, generated deterministically by `generate-dataset.ts`. A separate 300-row holdout (`holdout.jsonl`) is never uploaded.
 - **Adaptation** (`upload-adapt.ts`): dataset upload → presigned PUT → completion → status polling → `adapt` with quote-first and `--confirm` gating. The adapted dataset is `059f6283-c479-43e2-a342-d43e8e23bc56`: 1,200 rows uploaded, **723 effective training rows**, quality grade **C → A**, score **5.0 → 9.5**, **90% improvement** (platform evaluation, `data/adaption/state.json`).
 - **Training** (`train.ts`): AutoScientist with `--confirm`, 3 iterations, 0.75 target win rate, plus the documented pre-training augmentation (400 domain + 300 general curated rows) because 723 effective rows is below the platform’s 1,000-row fine-tuning minimum. Run state is written to `data/adaption/state.json`.
-- **Evaluation** (`evaluate.ts`): all 300 holdout rows go through the exact production classifier path (redaction → schema → anchoring). Precision, recall, F1, accuracy, per-language metrics, confusion matrices and coverage are written to `data/adaption/evaluation.json`.
+- **Evaluation** (`evaluate.ts`): holdout rows go through the exact production classifier path (redaction → schema → anchoring). Precision, recall, F1, accuracy, per-language metrics, confusion matrices and coverage are written to `data/adaption/evaluation.json`. `--limit=<n>` and `EVAL_CONCURRENCY` bound a run.
 
-`docs/adaption.md` documents the integration contract, dataset design and operational commands in detail.
+  No precision/recall/F1 is claimed in this repository: the full holdout run was not completed because the provider dropped sustained classifier batches (`network`) while the training run was active. Run `npm run adaption:evaluate` against an idle account to generate real numbers; the harness never invents them.
+
+`docs/adaption.md` documents the integration contract, dataset design and operational commands in detail. The training run started successfully after augmentation and is reported live on the dashboard.
 
 > Adaption exposes a platform *win rate* for a training run, not precision/recall. Any precision, recall or F1 numbers in this project come from `evaluate.ts` against the held-out synthetic set and are labelled as such — they describe that dataset, not real-world performance.
 
@@ -286,7 +288,7 @@ src/
     i18n/                    dictionary and language provider
     storage.ts, use-history.ts, rate-limit.ts, utils.ts
 scripts/adaption/            dataset, upload/adapt, train, evaluate
-data/adaption/               dataset CSV, holdout, evaluation output (state.json ignored)
+data/adaption/               dataset CSV and holdout (state.json and logs ignored)
 docs/adaption.md             Adaption integration notes
 tests/                       Vitest suites
 ```

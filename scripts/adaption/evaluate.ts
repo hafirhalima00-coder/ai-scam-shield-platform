@@ -49,8 +49,14 @@ interface Metrics {
 
 const HOLDOUT_PATH = resolve(process.cwd(), "data/adaption/holdout.jsonl");
 const OUT_PATH = resolve(process.cwd(), "data/adaption/evaluation.json");
-const CONCURRENCY = 2;
+const CONCURRENCY = Number.parseInt(process.env.EVAL_CONCURRENCY ?? "2", 10) || 2;
 const MAX_ROW_ATTEMPTS = 4;
+
+function argValue(name: string): string | undefined {
+  const flag = `--${name}=`;
+  const hit = process.argv.find((arg) => arg.startsWith(flag));
+  return hit?.slice(flag.length);
+}
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -101,7 +107,9 @@ async function main() {
     throw new Error("ADAPTION_API_KEY is not set in .env.local.");
   }
 
-  const rows = loadHoldout();
+  const allRows = loadHoldout();
+  const limit = Number.parseInt(argValue("limit") ?? "", 10);
+  const rows = Number.isFinite(limit) && limit > 0 ? allRows.slice(0, limit) : allRows;
   const tallies: Record<Lang | "all", Tally> = {
     en: emptyTally(),
     fr: emptyTally(),
@@ -206,6 +214,8 @@ async function main() {
       holdout: "data/adaption/holdout.jsonl",
       synthetic: true,
       rows: rows.length,
+      totalRows: allRows.length,
+      sampled: rows.length < allRows.length,
       note: "Held out from training. Generated with a separate seed; never uploaded to Adaption.",
     },
     coverage: {
