@@ -6,12 +6,19 @@ AI Scam Shield is an evidence-first scam analysis platform. Paste a suspicious m
 
 Built for **PromptWars 2026**.
 
+[**Live demo →**](https://ai-scam-shield-platform.vercel.app) · [Source on GitHub](https://github.com/hafirhalima00-coder/ai-scam-shield-platform) · [Methodology in depth](docs/adaption.md)
+
+The interface starts in **English**; **Français** and **العربية** (full RTL) are one click away in the header. No account, key or setup is needed to try it.
+
 ---
 
 ## Table of contents
 
+- [The problem](#the-problem)
+- [Try it in 30 seconds](#try-it-in-30-seconds)
 - [What it does](#what-it-does)
 - [Product tour](#product-tour)
+- [Technology stack](#technology-stack)
 - [Architecture](#architecture)
 - [Risk scoring methodology](#risk-scoring-methodology)
 - [AI layers](#ai-layers)
@@ -19,16 +26,42 @@ Built for **PromptWars 2026**.
   - [Narrative AI](#narrative-ai)
   - [URL intelligence](#url-intelligence)
 - [Model adaptation, training and evaluation](#model-adaptation-training-and-evaluation)
-- [Multilingual support](#multilingual-support)
+- [Supported languages](#supported-languages)
 - [Privacy and data handling](#privacy-and-data-handling)
 - [Local development](#local-development)
 - [Environment variables](#environment-variables)
 - [Scripts](#scripts)
 - [Testing and quality gates](#testing-and-quality-gates)
 - [Deployment](#deployment)
-- [Security limitations](#security-limitations)
+- [Known limitations](#known-limitations)
+- [Security notes](#security-notes)
 - [Project structure](#project-structure)
 - [Credits](#credits)
+
+---
+
+## The problem
+
+Scams are now the highest-volume cybercrime people actually meet. Phishing kits, smishing threads, fake shops, “guaranteed return” investment pitches, recruiter scams and payment-redirect fraud all arrive as ordinary-looking messages, in the language the victim speaks. The advice people get is a one-line warning (“don’t click suspicious links”) that assumes the reader can already tell suspicious from legitimate — and that they can do it while stressed, rushed and under pressure.
+
+Existing tools do not fit that moment:
+
+- **Blocklists answer “is this URL known-bad?”** — useless for the first wave of a fresh campaign, and silent about the *language* of the message.
+- **Generic AI chatbots give a confident paragraph** — no traceable score, no evidence, no way to see *why* a message was flagged, and no stable behaviour across languages.
+- **Antivirus and mail filters** act after the fact and are invisible to the person deciding whether to send money or an OTP today.
+
+What people actually need is a second opinion that **shows its work**: a score they can question, the exact phrases that raised it, the technique being used, whether a check ran or was never configured, and a short list of safe next steps — in their own language, in seconds, without handing the message to an account somewhere.
+
+AI Scam Shield is built for that moment. It is **evidence-first**: a deterministic, multilingual indicator engine owns the score, optional threat intelligence can only *verify*, and an Adaption-classified model may add a small, capped, quote-anchored amount — never decide the verdict alone. If a check did not run, the report says so instead of pretending the content is safe.
+
+## Try it in 30 seconds
+
+1. Open **https://ai-scam-shield-platform.vercel.app**.
+2. On the landing page, choose any sample message (or press **Scan**).
+3. Read the report: the 0–100 score and band, the highlighted phrases that produced it, the techniques detected, which URL checks actually ran, and the recommended actions.
+4. Switch the language in the header to **Français** or **العربية** and scan again — the same content is analysed natively in that language, with Arabic flipping the whole layout to RTL.
+
+No sign-up, no API key, nothing to install. That is the whole demo path a judge needs.
 
 ---
 
@@ -43,7 +76,7 @@ Built for **PromptWars 2026**.
 | Explainability | Warning signs, detected techniques, highlighted phrases, evidence class per finding, confidence and uncertainty notes. |
 | Safety advisor | Prioritised actions: stop, verify through an independent channel, never share OTPs, report, recover. |
 | History | Device-local scan history (last 50), filterable, with full reports. No account required. |
-| Trilingual UI | English, French and Arabic with correct RTL layout and Arabic typography. |
+| Trilingual UI | English (default), French and Arabic with correct RTL layout and Arabic typography. |
 | AI intelligence panel | Live Adaption connectivity, model, dataset and training status, plus real evaluation output. Nothing is mocked. |
 
 ## Product tour
@@ -66,6 +99,23 @@ Every navigation entry resolves to a real page; there are no placeholder buttons
 | ![Landing page](public/screenshots/landing.png) | ![Dashboard AI intelligence](public/screenshots/dashboard-ai.png) | ![Scan report](public/screenshots/report.png) |
 
 All three captures are from the running application with the live Adaption API: the dashboard shows the real dataset, quality grades and training run, and the report is a real analysis.
+
+## Technology stack
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Framework | Next.js 16.5 (App Router) | Server route handlers keep keys server-side; pages can stay static while `/api/analysis` stays dynamic |
+| UI | React 19.3, TypeScript 5 | Typed report shape end to end, no `any` in the analysis path |
+| Styling | Tailwind CSS 4.3, custom design tokens | Dark security aesthetic, RTL-safe layout primitives |
+| Icons | Lucide | Consistent, tree-shakeable icon set |
+| Validation | Zod 4 | Request schemas and schema-constrained model output |
+| AI | Adaption (`deepseek-v4-flash`) | Fine-tuned, quote-anchored classifier for the scam-intelligence layer |
+| Optional AI | Gemini / any OpenAI-compatible endpoint | Narrative layer only; can never change the score |
+| Optional intel | Google Safe Browsing, VirusTotal, URLhaus | Verified URL reputation when keys are configured |
+| Storage | Browser `localStorage` | No accounts, no server-side personal data |
+| Tests | Vitest | Engine, anchoring, reconciliation, redaction, URL heuristics |
+| Hosting | Vercel | Zero-config Next.js deployment, secrets in project settings |
+| Tooling | ESLint (Next config), `tsc --noEmit`, `tsx` scripts | Lint, typecheck and the Adaption dataset/evaluation pipelines |
 
 ## Architecture
 
@@ -163,7 +213,15 @@ The project ships a reproducible Adaption pipeline under `scripts/adaption/` and
 
 > Adaption exposes a platform *win rate* for a training run, not precision/recall. Any precision, recall or F1 numbers in this project come from `evaluate.ts` against the held-out synthetic set and are labelled as such — they describe that dataset, not real-world performance.
 
-## Multilingual support
+## Supported languages
+
+| Language | Code | Interface | Analysis | Notes |
+| --- | --- | --- | --- | --- |
+| English | `en` | Default interface | Native indicator catalogue and narrative | Falls back for any missing string |
+| French | `fr` | Full translation | Native indicator catalogue and narrative | French-specific scam phrasing |
+| Arabic | `ar` | Full translation, RTL | Native indicator catalogue and narrative | `dir="rtl"`, Arabic typography (Noto Sans Arabic) |
+
+The language chosen in the header is remembered on the device and drives `<html lang>`/`dir`. Analysis language is a separate control on the scanner, so a French-speaking analyst can still scan an English email, or claim desk staff can scan Arabic SMS natively without translating it first. Indicators, narratives and safety actions are authored in all three languages rather than machine-translated at request time.
 
 - UI strings live in `src/lib/i18n/dictionary.ts` (English, French, Arabic).
 - Language is persisted per device and applied to `<html lang dir>`; Arabic switches the document to RTL, and layout, icons and typography (Noto Sans Arabic) follow.
@@ -255,18 +313,37 @@ npm run build
 npm start   # PORT defaults to 3000
 ```
 
-## Security limitations
+## Known limitations
 
-AI Scam Shield is an advisory tool, **not** a guarantee or a substitute for professional security advice.
+AI Scam Shield is an advisory tool, **not** a guarantee or a substitute for professional security advice. The limits below are deliberate and stated in the product itself, not hidden from judges.
+
+**Evaluation and data**
+
+- The dataset and holdout are **synthetic** (generated by `scripts/adaption/generate-dataset.ts`). Any precision/recall/F1 from `evaluate.ts` describes that synthetic holdout, not real-world performance.
+- The full 300-row holdout run is **not** published in this repository: the provider dropped sustained classifier batches while a training run was active, so only partial coverage was achieved. Rather than publish misleading metrics, the numbers are marked as not yet measured; `npm run adaption:evaluate` regenerates them against an idle account.
+- Adaption exposes a platform *win rate* for training runs, not precision/recall. Do not read the win rate as a detection benchmark.
+- No real scam corpus was used, for legal and privacy reasons. Real-world validation is the next step, not a claim of this project.
+
+**Detection quality**
 
 - The score is heuristic. A low score does **not** prove content is safe; a high score is not legal proof of fraud.
-- The Adaption classifier is probabilistic. Its output is schema-validated, quote-anchored and capped so it can never decide the score alone — but it can still be wrong.
+- The Adaption classifier is probabilistic. Its output is schema-validated, quote-anchored and capped so it cannot decide the score alone, but it can still be wrong, and it may be unavailable.
 - Threat-intelligence checks only run when their keys are configured. “Not configured” is displayed explicitly and must not be read as “clean”.
 - Lookalike-domain and URL heuristics can produce false positives; only a provider match is treated as verified.
-- The dataset and evaluation are synthetic. Reported precision/recall/F1 describe that synthetic holdout.
+- Text content is analysed; images, QR codes, PDF attachments and voice notes are out of scope.
+
+**Operations**
+
 - The rate limiter is per-instance and in-memory; a multi-instance deployment should add a shared store (e.g. Redis/Upstash).
-- Reports are stored in the browser only. Clearing site data removes them permanently; there is no server backup.
+- Reports are stored in the browser only. Clearing site data removes them permanently; there is no server backup and no sync across devices.
+- Scanning depends on the Adaption API being reachable for the AI layer; the deterministic engine, URL structure checks and guidance work offline from it.
 - Never forward suspicious content to the classifier unredacted if it contains live secrets. Redaction is best-effort, not a guarantee.
+
+## Security notes
+
+- Secrets stay server-side; nothing is exposed through `NEXT_PUBLIC_*` variables.
+- Reports are marked `no-store`; the API returns generic errors without leaking provider internals.
+- Security headers (`X-Frame-Options: DENY`, `nosniff`, restrictive `Permissions-Policy`, `no-referrer`-style referrer policy) are set in `next.config.ts`.
 
 ## Project structure
 
