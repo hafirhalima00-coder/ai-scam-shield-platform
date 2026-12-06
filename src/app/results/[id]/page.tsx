@@ -300,7 +300,7 @@ export default function ResultPage() {
               <RiskBadge level={risk.level} />
               <span className="chip">{risk.categoryLabel}</span>
               <span className="chip">{t(TYPE_KEY[report.contentType])}</span>
-              {report.input.channel && (
+              {report.input.channel && report.input.channel !== report.contentType && (
                 <span className="chip">{t(CHANNEL_KEY[report.input.channel])}</span>
               )}
               <span className="chip font-mono uppercase">{report.language}</span>

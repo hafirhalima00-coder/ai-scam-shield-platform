@@ -360,6 +360,12 @@ export async function classifyWithAdaption(
     return { status: "ok", assessment };
   } catch (error) {
     const described = describeError(error);
+    // Safe diagnostics: a code and, for transport errors, the underlying
+    // syscall code. No headers, prompts or response bodies are logged.
+    const cause = (error as { cause?: { code?: string } } | undefined)?.cause?.code;
+    console.warn(
+      `[adaption] classifier failure code=${described.code}${cause ? ` cause=${cause}` : ""}`,
+    );
     classifierMetrics.failures += 1;
     classifierMetrics.consecutiveFailures += 1;
     classifierMetrics.lastErrorCode = described.code;

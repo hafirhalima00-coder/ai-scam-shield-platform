@@ -46,3 +46,6 @@ next-env.d.ts
 
 # adaption run logs
 /data/adaption/*.log
+
+.vercel
+.env*

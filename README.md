@@ -59,6 +59,14 @@ Built for **PromptWars 2026**.
 
 Every navigation entry resolves to a real page; there are no placeholder buttons and no fabricated analytics.
 
+### Screenshots
+
+| Landing | AI intelligence panel | Full report |
+| --- | --- | --- |
+| ![Landing page](public/screenshots/landing.png) | ![Dashboard AI intelligence](public/screenshots/dashboard-ai.png) | ![Scan report](public/screenshots/report.png) |
+
+All three captures are from the running application with the live Adaption API: the dashboard shows the real dataset, quality grades and training run, and the report is a real analysis.
+
 ## Architecture
 
 ```
