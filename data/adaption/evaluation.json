@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "evaluatedAt": "2026-12-06T13:02:37.037Z",
+  "pipeline": "redact -> /chat/completions -> zod schema -> span anchoring",
+  "model": "deepseek-v4-flash",
+  "dataset": {
+    "holdout": "data/adaption/holdout.jsonl",
+    "synthetic": true,
+    "rows": 300,
+    "note": "Held out from training. Generated with a separate seed; never uploaded to Adaption."
+  },
+  "coverage": {
+    "answered": 6,
+    "rejected": 0,
+    "unavailable": 294,
+    "rate": 0.02
+  },
+  "failureCodes": {
+    "unavailable:network": 6,
+    "unavailable:circuit_open": 288
+  },
+  "metrics": {
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "accuracy": 1,
+    "support": 6,
+    "positive": 6
+  },
+  "strictMetrics": {
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "accuracy": 1,
+    "support": 6,
+    "positive": 6
+  },
+  "perLanguage": {
+    "en": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "accuracy": 1,
+      "support": 6,
+      "positive": 6,
+      "strict": {
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "accuracy": 1,
+        "support": 6,
+        "positive": 6
+      }
+    },
+    "fr": {
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "accuracy": 0,
+      "support": 0,
+      "positive": 0,
+      "strict": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "accuracy": 0,
+        "support": 0,
+        "positive": 0
+      }
+    },
+    "ar": {
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "accuracy": 0,
+      "support": 0,
+      "positive": 0,
+      "strict": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "accuracy": 0,
+        "support": 0,
+        "positive": 0
+      }
+    }
+  },
+  "confusion": {
+    "all": {
+      "tp": 6,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+    },
+    "en": {
+      "tp": 6,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+    },
+    "fr": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+    },
+    "ar": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0
+    }
+  },
+  "notes": [
+    "Positive class is scam. A 'suspicious' prediction counts as flagged.",
+    "strictMetrics count only an explicit 'scam' prediction.",
+    "Rows with rejected or unavailable output are excluded from metrics and shown under coverage.",
+    "Synthetic holdout: these numbers describe this dataset, not real-world performance."
+  ]
+}

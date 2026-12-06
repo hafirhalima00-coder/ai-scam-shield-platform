@@ -1,0 +1,39 @@
+{
+  "name": "ai-scam-shield",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Scam Shield — Detect. Explain. Prevent. A Safer Digital Tomorrow.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "adaption:data": "tsx scripts/adaption/generate-dataset.ts",
+    "adaption:upload": "tsx scripts/adaption/upload-adapt.ts",
+    "adaption:train": "tsx scripts/adaption/train.ts",
+    "adaption:evaluate": "tsx scripts/adaption/evaluate.ts"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.548.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwind-merge": "^3.4.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}
